@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JobFit AI - Resume Parser & Job Matcher</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #7c4dff;
+            --secondary-color: #ff66a3;
+            --success-color: #81c784;
+            --dark-color: #333;
+            --light-color: #f8f9fa;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #7c4dff 0%, #ff66a3 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+        }
+
+        .card {
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .auth-container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .auth-card {
+            border: none;
+            border-radius: 15px;
+            overflow: hidden;
+        }
+
+        .auth-img {
+            background: linear-gradient(135deg, rgba(124, 77, 255, 0.8) 0%, rgba(255, 102, 163, 0.8) 100%), url('https://images.unsplash.com/photo-1486312338219-ce68d2c6f44d') center/cover;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+
+        .auth-form {
+            padding: 40px;
+        }
+
+        .btn-primary {
+            background: var(--primary-color);
+            border-color: var(--primary-color);
+            padding: 10px 20px;
+            font-weight: 500;
+        }
+
+        .btn-primary:hover {
+            background: #6a3dd6;
+            border-color: #6a3dd6;
+        }
+
+        .form-control {
+            padding: 12px;
+            border-radius: 8px;
+        }
+
+        .dashboard-container {
+            display: none;
+        }
+
+        .resume-card {
+            border-radius: 12px;
+            transition: all 0.3s ease;
+            margin-bottom: 20px;
+        }
+
+        .resume-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .skill-badge {
+            background: rgba(124, 77, 255, 0.1);
+            color: var(--primary-color);
+            border-radius: 20px;
+            padding: 5px 15px;
+            margin-right: 5px;
+            margin-bottom: 5px;
+            display: inline-block;
+            font-size: 0.85rem;
+        }
+
+        .job-match {
+            background: rgba(129, 199, 132, 0.1);
+            border-left: 4px solid var(--success-color);
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+
+        .match-percentage {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--success-color);
+        }
+
+        .skill-gap {
+            background: rgba(255, 102, 163, 0.1);
+            border-left: 4px solid var(--secondary-color);
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+
+        .page {
+            display: none;
+        }
+
+        .active-page {
+            display: block;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Authentication Pages -->
+    <div class="auth-container page active-page" id="auth-page">
+        <div class="card auth-card">
+            <div class="row g-0">
+                <div class="col-md-5">
+                    <div class="auth-img h-100">
+                        <h2 class="mb-4">JobFit AI</h2>
+                        <p class="mb-0">Resume Parser & Job Matcher</p>
+                        <p class="mt-3">Find the perfect job match and improve your skills</p>
+                    </div>
+                </div>
+                <div class="col-md-7">
+                    <div class="auth-form">
+                        <div id="login-form">
+                            <h3 class="mb-4">Login to Your Account</h3>
+                            <form id="loginForm">
+                                <div class="mb-3">
+                                    <label for="loginEmail" class="form-label">Email address</label>
+                                    <input type="email" class="form-control" id="loginEmail" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="loginPassword" class="form-label">Password</label>
+                                    <input type="password" class="form-control" id="loginPassword" required>
+                                </div>
+                                <div class="mb-3 form-check">
+                                    <input type="checkbox" class="form-check-input" id="rememberMe">
+                                    <label class="form-check-label" for="rememberMe">Remember me</label>
+                                </div>
+                                <button type="submit" class="btn btn-primary w-100">Login</button>
+                                <p class="mt-3 text-center">Don't have an account? <a href="#"
+                                        id="show-register">Register</a></p>
+                            </form>
+                        </div>
+
+                        <div id="register-form" style="display: none;">
+                            <h3 class="mb-4">Create an Account</h3>
+                            <form id="registerForm">
+                                <div class="mb-3">
+                                    <label for="registerName" class="form-label">Full Name</label>
+                                    <input type="text" class="form-control" id="registerName" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="registerEmail" class="form-label">Email address</label>
+                                    <input type="email" class="form-control" id="registerEmail" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="registerPassword" class="form-label">Password</label>
+                                    <input type="password" class="form-control" id="registerPassword" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="confirmPassword" class="form-label">Confirm Password</label>
+                                    <input type="password" class="form-control" id="confirmPassword" required>
+                                </div>
+                                <button type="submit" class="btn btn-primary w-100">Register</button>
+                                <p class="mt-3 text-center">Already have an account? <a href="#"
+                                        id="show-login">Login</a></p>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dashboard Page -->
+    <div class="container dashboard-container page" id="dashboard-page">
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-body d-flex justify-content-between align-items-center">
+                        <h4 class="mb-0">JobFit AI Dashboard</h4>
+                        <div>
+                            <span class="me-3" id="user-name">Welcome, User</span>
+                            <button class="btn btn-outline-danger btn-sm" id="logout-btn">Logout</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title">Upload Your Resume</h5>
+                        <p class="card-text">Upload your resume in PDF or Word format to get job matches and skill gap
+                            analysis.</p>
+                        <form id="resumeUploadForm">
+                            <div class="mb-3">
+                                <input class="form-control" type="file" id="resumeFile" accept=".pdf,.doc,.docx">
+                            </div>
+                            <button type="submit" class="btn btn-primary">Upload & Analyze</button>
+                        </form>
+                        <div id="upload-status" class="mt-3" style="display: none;">
+                            <div class="d-flex align-items-center">
+                                <div class="spinner-border spinner-border-sm text-primary me-2" role="status">
+                                    <span class="visually-hidden">Loading...</span>
+                                </div>
+                                <span>Analyzing your resume...</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="resume-results" style="display: none;">
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title">Resume Analysis</h5>
+                            <div class="row mt-4">
+                                <div class="col-md-6">
+                                    <h6>Personal Information</h6>
+                                    <p><strong>Name:</strong> <span id="resume-name">John Doe</span></p>
+                                    <p><strong>Email:</strong> <span id="resume-email">john@example.com</span></p>
+                                    <p><strong>Phone:</strong> <span id="resume-phone">+1 234 567 890</span></p>
+                                </div>
+                                <div class="col-md-6">
+                                    <h6>Education</h6>
+                                    <div id="resume-education">
+                                        <p>Bachelor of Computer Science, XYZ University (2018-2022)</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row mt-4">
+                                <div class="col-12">
+                                    <h6>Skills</h6>
+                                    <div id="resume-skills">
+                                        <span class="skill-badge">JavaScript</span>
+                                        <span class="skill-badge">Python</span>
+                                        <span class="skill-badge">React</span>
+                                        <span class="skill-badge">Node.js</span>
+                                        <span class="skill-badge">Machine Learning</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row mt-4">
+                                <div class="col-12">
+                                    <h6>Experience</h6>
+                                    <div id="resume-experience">
+                                        <p><strong>Software Developer</strong> at ABC Company (2022-Present)</p>
+                                        <p>Developed and maintained web applications using React and Node.js.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title">Job Matches</h5>
+                            <p class="card-text">Based on your resume, here are the best job matches for you:</p>
+
+                            <div id="job-matches">
+                                <!-- Job matches will be dynamically populated here -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title">Skill Gap Analysis</h5>
+                            <p class="card-text">Here are skills you should develop to improve your job prospects:</p>
+
+                            <div id="skill-gaps">
+                                <!-- Skill gaps will be dynamically populated here -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-storage-compat.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.4.120/pdf.min.js"></script>
+    <script src="resume-parser.js"></script>
+
+    <script>
+        // Firebase configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyBXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+            authDomain: "jobfit-ai.firebaseapp.com",
+            projectId: "jobfit-ai",
+            storageBucket: "jobfit-ai.appspot.com",
+            messagingSenderId: "XXXXXXXXXXXX",
+            appId: "1:XXXXXXXXXXXX:web:XXXXXXXXXXXXXXXXXXXX"
+        };
+
+        // Initialize Firebase
+        // Note: In a real application, you would replace the placeholder values above with your actual Firebase credentials
+        // For this demo, we'll simulate authentication without actually connecting to Firebase
+
+        // Initialize Resume Parser
+        const resumeParser = new ResumeParser();
+
+        // DOM Elements
+        const authPage = document.getElementById('auth-page');
+        const dashboardPage = document.getElementById('dashboard-page');
+        const loginForm = document.getElementById('login-form');
+        const registerForm = document.getElementById('register-form');
+        const showRegisterLink = document.getElementById('show-register');
+        const showLoginLink = document.getElementById('show-login');
+        const loginFormElement = document.getElementById('loginForm');
+        const registerFormElement = document.getElementById('registerForm');
+        const logoutBtn = document.getElementById('logout-btn');
+        const userName = document.getElementById('user-name');
+        const resumeUploadForm = document.getElementById('resumeUploadForm');
+        const resumeResults = document.getElementById('resume-results');
+        const uploadStatus = document.getElementById('upload-status');
+
+        // Show Register Form
+        showRegisterLink.addEventListener('click', function (e) {
+            e.preventDefault();
+            loginForm.style.display = 'none';
+            registerForm.style.display = 'block';
+        });
+
+        // Show Login Form
+        showLoginLink.addEventListener('click', function (e) {
+            e.preventDefault();
+            registerForm.style.display = 'none';
+            loginForm.style.display = 'block';
+        });
+
+        // Login Form Submit
+        loginFormElement.addEventListener('submit', function (e) {
+            e.preventDefault();
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+
+            // Simulate authentication (in a real app, this would connect to Firebase)
+            if (email && password) {
+                // Store user info in localStorage (for demo purposes only)
+                localStorage.setItem('user', JSON.stringify({
+                    email: email,
+                    name: email.split('@')[0]
+                }));
+
+                // Show dashboard
+                showDashboard();
+            }
+        });
+
+        // Register Form Submit
+        registerFormElement.addEventListener('submit', function (e) {
+            e.preventDefault();
+            const name = document.getElementById('registerName').value;
+            const email = document.getElementById('registerEmail').value;
+            const password = document.getElementById('registerPassword').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+
+            // Check if passwords match
+            if (password !== confirmPassword) {
+                alert('Passwords do not match!');
+                return;
+            }
+
+            // Simulate registration (in a real app, this would connect to Firebase)
+            if (name && email && password) {
+                // Store user info in localStorage (for demo purposes only)
+                localStorage.setItem('user', JSON.stringify({
+                    name: name,
+                    email: email
+                }));
+
+                // Show dashboard
+                showDashboard();
+            }
+        });
+
+        // Logout
+        logoutBtn.addEventListener('click', function () {
+            // Clear user data
+            localStorage.removeItem('user');
+
+            // Show login page
+            authPage.classList.add('active-page');
+            dashboardPage.classList.remove('active-page');
+            dashboardPage.style.display = 'none';
+        });
+
+        // Resume Upload and Real Parsing
+        resumeUploadForm.addEventListener('submit', async function (e) {
+            e.preventDefault();
+            const resumeFile = document.getElementById('resumeFile').files[0];
+
+            if (resumeFile) {
+                try {
+                    // Show loading indicator
+                    uploadStatus.style.display = 'block';
+                    resumeResults.style.display = 'none';
+
+                    // Parse the resume using our ResumeParser class
+                    const parsedData = await resumeParser.parseResume(resumeFile);
+
+                    // Update UI with parsed resume data
+                    updateResumeUI(parsedData);
+
+                    // Hide loading indicator and show results
+                    uploadStatus.style.display = 'none';
+                    resumeResults.style.display = 'block';
+
+                    // Generate mock job matches based on parsed skills
+                    generateJobMatches(parsedData.skills);
+
+                    // Generate skill gap analysis
+                    generateSkillGapAnalysis(parsedData.skills);
+
+                } catch (error) {
+                    console.error('Error parsing resume:', error);
+                    alert('Error parsing resume: ' + error.message);
+                    uploadStatus.style.display = 'none';
+                }
+            } else {
+                alert('Please select a resume file to upload');
+            }
+        });
+
+        // Update UI with parsed resume data
+        function updateResumeUI(parsedData) {
+            // Update personal information
+            document.getElementById('resume-name').textContent = parsedData.personalInfo.name;
+            document.getElementById('resume-email').textContent = parsedData.personalInfo.email;
+            document.getElementById('resume-phone').textContent = parsedData.personalInfo.phone;
+
+            // Update education
+            const educationContainer = document.getElementById('resume-education');
+            educationContainer.innerHTML = '';
+            parsedData.education.forEach(edu => {
+                const p = document.createElement('p');
+                p.textContent = edu;
+                educationContainer.appendChild(p);
+            });
+
+            // Update skills
+            const skillsContainer = document.getElementById('resume-skills');
+            skillsContainer.innerHTML = '';
+            parsedData.skills.forEach(skill => {
+                const span = document.createElement('span');
+                span.className = 'skill-badge';
+                span.textContent = skill;
+                skillsContainer.appendChild(span);
+            });
+
+            // Update experience
+            const experienceContainer = document.getElementById('resume-experience');
+            experienceContainer.innerHTML = '';
+            parsedData.experience.forEach(exp => {
+                const p = document.createElement('p');
+                p.textContent = exp;
+                experienceContainer.appendChild(p);
+            });
+        }
+
+        // Generate mock job matches based on skills
+        function generateJobMatches(skills) {
+            const jobMatchesContainer = document.getElementById('job-matches');
+            jobMatchesContainer.innerHTML = '';
+
+            // Sample job titles and descriptions
+            const jobOptions = [
+                {
+                    title: 'Senior Frontend Developer',
+                    company: 'XYZ Tech Solutions',
+                    location: 'Remote',
+                    salary: '$90,000 - $120,000',
+                    description: 'Looking for an experienced frontend developer with React expertise.',
+                    requiredSkills: ['JavaScript', 'React', 'HTML', 'CSS']
+                },
+                {
+                    title: 'Full Stack Developer',
+                    company: 'ABC Software',
+                    location: 'New York, NY',
+                    salary: '$100,000 - $130,000',
+                    description: 'Seeking a full stack developer with experience in Node.js and React.',
+                    requiredSkills: ['JavaScript', 'Node.js', 'React', 'MongoDB']
+                },
+                {
+                    title: 'Machine Learning Engineer',
+                    company: 'Data Insights Inc',
+                    location: 'San Francisco, CA',
+                    salary: '$120,000 - $150,000',
+                    description: 'Join our team to build cutting-edge ML models for real-world applications.',
+                    requiredSkills: ['Python', 'Machine Learning', 'TensorFlow', 'Pandas']
+                }
+            ];
+
+            // Calculate match percentage based on skills
+            jobOptions.forEach(job => {
+                const matchingSkills = job.requiredSkills.filter(skill =>
+                    skills.some(userSkill => userSkill.toLowerCase() === skill.toLowerCase())
+                );
+
+                const matchPercentage = Math.round((matchingSkills.length / job.requiredSkills.length) * 100);
+
+                // Only show jobs with at least 30% match
+                if (matchPercentage >= 30) {
+                    const jobMatch = document.createElement('div');
+                    jobMatch.className = 'job-match';
+                    jobMatch.innerHTML = `
+                        <div class="d-flex justify-content-between">
+                            <h6>${job.title}</h6>
+                            <span class="match-percentage">${matchPercentage}%</span>
+                        </div>
+                        <p>${job.company} • ${job.location} • ${job.salary}</p>
+                        <p>${job.description}</p>
+                    `;
+
+                    jobMatchesContainer.appendChild(jobMatch);
+                }
+            });
+
+            // If no matches, show a message
+            if (jobMatchesContainer.children.length === 0) {
+                jobMatchesContainer.innerHTML = '<p>No job matches found based on your skills.</p>';
+            }
+        }
+
+        // Generate skill gap analysis based on user skills
+        function generateSkillGapAnalysis(userSkills) {
+            const skillGapsContainer = document.getElementById('skill-gaps');
+            skillGapsContainer.innerHTML = '';
+
+            // In-demand skills that employers are looking for
+            const inDemandSkills = [
+                'TypeScript', 'AWS', 'Docker', 'Kubernetes', 'GraphQL',
+                'React Native', 'Vue.js', 'Angular', 'CI/CD', 'DevOps',
+                'Cloud Architecture', 'Microservices', 'TensorFlow', 'Data Science'
+            ];
+
+            // Convert user skills to lowercase for case-insensitive comparison
+            const userSkillsLower = userSkills.map(skill => skill.toLowerCase());
+
+            // Find skills the user doesn't have
+            const missingSkills = inDemandSkills.filter(skill =>
+                !userSkillsLower.some(userSkill => userSkill.includes(skill.toLowerCase()))
+            );
+
+            // Select up to 3 random skills from missing skills
+            const selectedSkills = missingSkills
+                .sort(() => 0.5 - Math.random())
+                .slice(0, Math.min(3, missingSkills.length));
+
+            // Create skill gap elements
+            selectedSkills.forEach(skill => {
+                const skillGap = document.createElement('div');
+                skillGap.className = 'skill-gap';
+                skillGap.innerHTML = `
+                    <h6>${skill}</h6>
+                    <p>Adding ${skill} to your JavaScript skills would make you eligible for ${Math.floor(10 + Math.random() * 20)}% more jobs.</p>
+                    <p><strong>Recommended Course:</strong> <a href="#">${skill} Fundamentals</a> (Free)</p>
+                `;
+
+                skillGapsContainer.appendChild(skillGap);
+            });
+
+            // If no skill gaps found
+            if (skillGapsContainer.children.length === 0) {
+                skillGapsContainer.innerHTML = '<p>Your skills are already well-aligned with current market demands!</p>';
+            }
+        }
+
+        // Function to show dashboard
+        function showDashboard() {
+            // Get user data
+            const user = JSON.parse(localStorage.getItem('user'));
+
+            if (user) {
+                // Update user name
+                userName.textContent = `Welcome, ${user.name}`;
+
+                // Show dashboard page
+                authPage.classList.remove('active-page');
+                dashboardPage.classList.add('active-page');
+                dashboardPage.style.display = 'block';
+            }
+        }
+
+        // Check if user is already logged in
+        window.addEventListener('DOMContentLoaded', function () {
+            const user = JSON.parse(localStorage.getItem('user'));
+
+            if (user) {
+                showDashboard();
+            }
+        });
+    </script>
+</body>
+
+</html>
